@@ -1,4 +1,4 @@
-"""Print a monthly per-project split from a local ccusage export. No network."""
+"""Print a billing-period per-project split from a local ccusage export. No network."""
 import argparse, json, re
 from datetime import date
 from decimal import Decimal
@@ -13,8 +13,13 @@ def unique_fields(pairs):
     return fields
 
 def allocate(data,month,paid):
-    if not re.fullmatch(r'\d{4}-(0[1-9]|1[0-2])',month):
-        raise ValueError("Use YYYY-MM")
+    calendar=bool(re.fullmatch(r'(?!0000)[0-9]{4}-(0[1-9]|1[0-2])',month))
+    if not calendar:
+        if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2} to [0-9]{4}-[0-9]{2}-[0-9]{2}',month):
+            raise ValueError("Use YYYY-MM or YYYY-MM-DD to YYYY-MM-DD")
+        start,end=(date.fromisoformat(d).isoformat() for d in month.split(' to '))
+        if start>end:
+            raise ValueError("Start date must be on or before the end date")
     if not re.fullmatch(r'\d{1,9}(\.\d{1,2})?',paid):
         raise ValueError("Use a nonnegative amount with up to two decimals")
     cents=int(Decimal(paid)*100)
@@ -37,7 +42,7 @@ def allocate(data,month,paid):
             if type(count) is not int or count<0:
                 raise ValueError("Invalid token count")
             report_count+=count
-            if key[:7]!=month:
+            if not (key[:7]==month if calendar else start<=key<=end):
                 continue
             if count:
                 totals[project]=totals.get(project,0)+count
@@ -47,7 +52,7 @@ def allocate(data,month,paid):
             raise ValueError("Report total does not match all project days")
     total=sum(totals.values())
     if not total:
-        raise ValueError("No positive usage for that month")
+        raise ValueError("No positive usage for that period")
     shares={p:divmod(cents*t,total) for p,t in totals.items()}
     extra=cents-sum(x[0] for x in shares.values())
     bonus=set(sorted(shares,key=lambda p:(-shares[p][1],p.encode('utf-16-be')))[:extra])
@@ -56,7 +61,7 @@ def allocate(data,month,paid):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('file',type=Path)
-    parser.add_argument('month')
+    parser.add_argument('month',help='YYYY-MM or a quoted inclusive range, e.g. "2026-11-30 to 2026-12-14"')
     parser.add_argument('paid')
     args=parser.parse_args()
     try:

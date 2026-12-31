@@ -2,6 +2,15 @@ from split import allocate,unique_fields
 import json
 import unittest
 class TestSplit(unittest.TestCase):
+    def test_cycle(self):
+        data={'projects':{'A':[{'date':'2024-02-29','totalTokens':2}],
+                          'B':[{'date':'2024-03-01','totalTokens':1},{'date':'2024-03-02','totalTokens':900}]}}
+        self.assertEqual(allocate(data,'2024-02-29 to 2024-03-01','1'),[('A',2,67),('B',1,33)])
+        self.assertEqual(allocate(data,'2024-03-01 to 2024-03-01','0.01'),[('B',1,1)])
+        for period in ['2024-02-30 to 2024-03-02','2024-03-01 to 2024-02-29','2024-02-29 to ','2024-02-28 to 2024-02-28']:
+            with self.assertRaises(ValueError):
+                allocate(data,period,'1')
+
     def test_report_validation(self):
         day={'date':'2026-12-05','totalTokens':2}
         def run(data):
