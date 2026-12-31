@@ -9,7 +9,9 @@ python -m unittest
 
 The example prints 66.67 and 33.33. To use real data, run `ccusage claude daily --instances --json > projects.json` in a UTF-8 shell, then pass your file, month and actual payment to split.py. Keep the file and the output private. They contain project names. See [ccusage JSON output](https://ccusage.com/guide/json-output).
 
-Each line gives amount, total tokens and quoted project. The script filters daily dates by calendar month and sums totalTokens. It floors each share to cents and distributes the remaining cents to the largest fractions, breaking ties by project name. Duplicate dates within one project are rejected. Missing days can skew the split. This is a suggested allocation, not verified billing data.
+Each line gives amount, total tokens and quoted project. The script filters daily dates by calendar month and sums totalTokens. It floors each share to cents and distributes the remaining cents to the largest fractions, breaking ties by project name in UTF-16 order.
+
+The CLI rejects duplicate JSON keys, repeated dates within a project, surrounding whitespace in project keys and contradictory project names. If a totals block exists, its totalTokens must match the full report before filtering. Missing activity can still skew an internally consistent file. A split is an accounting choice. A client's agreement determines what you can charge.
 
 This tool handles one seat with one share per project. If several projects serve the same client, group weights before rounding for client-level reporting.
 
