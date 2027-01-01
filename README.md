@@ -25,6 +25,24 @@ The CLI rejects duplicate JSON keys, repeated dates within a project, surroundin
 
 This tool handles one seat with one share per project. If several projects serve the same client, group weights before rounding for client-level reporting.
 
+## Split one bill by hours, then add a second seat
+
+[Try one seat free](https://seatsplit-ledger.comet-mink-8698.chatgpt.site/?utm_source=github#quick) in **By hours**. Enter **95.37** paid, **10.00** in house, **1.25** hours for A, **2.75** for B and **0** for C. Under **Cost note for**, choose A or B to preview and download a separate text note. For a single bill, you can stop here.
+
+**Keep the fractions.** The calculator accepts hours to two decimal places. For the offline ledger’s integer weights, multiply each value on that seat by 100 and omit zero rows. Use **125** and **275**. Rounding to 1 and 3 hours would move $5.34 from A to B even though the total still balances.
+
+| Example | Client A | Client B | In house | Paid |
+| --- | ---: | ---: | ---: | ---: |
+| Studio · 1.25 and 2.75 hours | $26.68 | $58.69 | $10.00 | $95.37 |
+| Review · one hour each | $10.01 | $10.00 | $0.00 | $20.01 |
+| Both seats | **$36.69** | **$68.69** | **$10.00** | **$115.38** |
+
+The second seat has a tied cent. With these exact names it goes to Client A. Renaming clients can change a tie.
+
+**Need one statement per client across seats?** [Preview the offline workflow](https://seatsplit-ledger.comet-mink-8698.chatgpt.site/demo?utm_source=github) with built-in examples. The optional desktop edition costs **$12 once per studio** and adds saved ledgers, CSV import and individual HTML statements. [See the edition and price](https://seatsplit-ledger.comet-mink-8698.chatgpt.site/?utm_source=github#quick).
+
+**Already have the desktop edition?** [Open the two-seat CSV](./two-seat-hours.csv) and choose **Download raw file**. Save your current ledger first. Import replaces it. Choose **Start fresh**, set USD and the billing period, then **Import CSV**. Each seat’s payment and reserve repeat on its rows and count only once. Check both client totals above before sharing. Keep the CSV private. The free notes cannot be imported. This sample is for SeatSplit Ledger 1.0 and uses fictional figures.
+
 ## Try a six-day split without a token report
 
 [Open the free calculator](https://seatsplit-ledger.comet-mink-8698.chatgpt.site/?utm_source=github#quick) and choose **By day**. Set **Bill paid** to **12.04** and **In house** to **2.00**. Use these fictional dates, including both endpoints. Leave December 2 and 3 vacant.

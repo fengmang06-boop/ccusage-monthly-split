@@ -1,0 +1,5 @@
+seat,paid,reserve,project,client,weight,internal
+Studio,95.37,10.00,Design,Client A,125,0
+Studio,95.37,10.00,Build,Client B,275,0
+Review,20.01,0.00,Testing,Client A,100,0
+Review,20.01,0.00,Editing,Client B,100,0
